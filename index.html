@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="GMPS — Grammar Minimization and PDA Simulator — simplify, minimize, convert and simulate Pushdown Automata step by step.">
+    <title>GMPS — Grammar Minimization and PDA Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1 class="page-title">Grammar Minimization & PDA Simulator<span class="title-abbr">GMPS</span></h1>
+
+    <!-- ===== Tab Navigation ===== -->
+    <div class="tab-bar" id="tab-bar">
+        <button class="tab active" data-tab="tab-input" onclick="switchTab('tab-input')">
+            <span class="tab-num">1</span> Enter CFG
+        </button>
+        <button class="tab" data-tab="tab-cfg" onclick="switchTab('tab-cfg')" disabled>
+            <span class="tab-num">2</span> Minimize CFG
+        </button>
+        <button class="tab" data-tab="tab-pda" onclick="switchTab('tab-pda')" disabled>
+            <span class="tab-num">3</span> Convert to PDA
+        </button>
+        <button class="tab" data-tab="tab-test" onclick="switchTab('tab-test')" disabled>
+            <span class="tab-num">4</span> Test String
+        </button>
+    </div>
+
+    <!-- ===== Progress Bar ===== -->
+    <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width: 25%;"></div>
+        <div class="progress-steps">
+            <div class="progress-dot active" data-step="1"><span>1</span></div>
+            <div class="progress-dot" data-step="2"><span>2</span></div>
+            <div class="progress-dot" data-step="3"><span>3</span></div>
+            <div class="progress-dot" data-step="4"><span>4</span></div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- ===== PAGE 1: Enter CFG ===== -->
+        <div class="tab-page active" id="tab-input">
+
+            <!-- Grammar Input Panel -->
+            <div class="box">
+                <h2><span class="step-badge">📝</span> Step 1 — Define Your Context-Free Grammar</h2>
+                <div class="hint" style="margin-bottom: 10px;">
+                    Enter one production rule per line. Use <code>-></code> for arrow, <code>|</code> for
+                    alternatives.<br>
+                    Use <code>e</code> or <code>ε</code> for epsilon (empty string).
+                </div>
+                <textarea id="cfg-input" spellcheck="false"
+                    placeholder="Example:&#10;S -> a S b&#10;S -> e&#10;&#10;(Generates: ε, ab, aabb, aaabbb ...)"></textarea>
+                <div class="input-example" style="margin-top: 8px;">
+                    <span class="example-tag">Format</span>
+                    <code>NonTerminal -> symbol symbol | symbol | e</code>
+                </div>
+
+                <!-- Parsed Grammar Preview -->
+                <div class="parsed-preview" id="parsed-preview" style="display: none;">
+                    <h3>✅ Parsed Grammar</h3>
+                    <div id="parsed-grammar-content"></div>
+                </div>
+
+                <button class="btn-compile" onclick="compile()" style="margin-top: 14px;">
+                    ▶ &nbsp; Compile Grammar & Proceed →
+                </button>
+            </div>
+
+            <div class="nav-buttons">
+                <span></span>
+                <button class="btn-nav btn-nav-primary" onclick="switchTab('tab-cfg')" id="nav-to-step2" disabled>
+                    Next: Minimize CFG →
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 2: Minimize CFG ===== -->
+        <div class="tab-page" id="tab-cfg">
+            <div class="box">
+                <h2><span class="step-badge">⚙️</span> Step 2 — CFG Simplification & Minimization</h2>
+                <p class="page-desc">The original grammar goes through epsilon removal (Simplification) and useless
+                    symbol/left-recursion elimination (Minimization).</p>
+                <div class="grid-2">
+                    <div class="grid-col">
+                        <div class="grid-col-header">
+                            <span class="col-number">A</span>
+                            <h3>Simplified CFG</h3>
+                        </div>
+                        <div class="cfg-explanation" id="simplify-explanation"></div>
+                        <div class="transitions-list" id="simplified-cfg-list"></div>
+                    </div>
+                    <div class="grid-col">
+                        <div class="grid-col-header">
+                            <span class="col-number">B</span>
+                            <h3>Minimized CFG</h3>
+                        </div>
+                        <div class="cfg-explanation" id="minimize-explanation"></div>
+                        <div class="transitions-list" id="minimized-cfg-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn-nav" onclick="switchTab('tab-input')">← Back to Input</button>
+                <button class="btn-nav btn-nav-primary" onclick="switchTab('tab-pda')">Next: Convert to PDA →</button>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 3: Convert to PDA ===== -->
+        <div class="tab-page" id="tab-pda">
+            <div class="box">
+                <h2><span class="step-badge">🔄</span> Step 3 — PDA Transition Function</h2>
+                <p class="page-desc">The minimized CFG is converted into an equivalent Pushdown Automaton using top-down
+                    (LL) construction.</p>
+                <div class="transitions-list" id="transitions-list" style="max-height: 300px;"></div>
+            </div>
+
+            <div class="box">
+                <h2><span class="step-badge">📊</span> PDA State Diagram</h2>
+                <div class="diagram-wrapper">
+                    <svg id="pda-diagram" viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg"></svg>
+                </div>
+                <div class="diagram-legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span> Start /
+                        Loop state</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--success);"></span> Accept
+                        state</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--border-light);"></span>
+                        Transition</span>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn-nav" onclick="switchTab('tab-cfg')">← Back to Minimization</button>
+                <button class="btn-nav btn-nav-primary" onclick="switchTab('tab-test')">Next: Test String →</button>
+            </div>
+        </div>
+
+        <!-- ===== PAGE 4: Test String in PDA ===== -->
+        <div class="tab-page" id="tab-test">
+            <div class="box">
+                <h2><span class="step-badge">🧪</span> Step 4 — Test String in PDA</h2>
+                <p class="page-desc">Enter a string and run the PDA step-by-step to see whether it is accepted or
+                    rejected by the grammar.</p>
+
+                <div class="sim-input-row">
+                    <input type="text" id="sim-string-input" spellcheck="false"
+                        placeholder="Enter string to test, e.g. aabb" />
+                    <button class="btn-sim-load" onclick="loadAndSimulate()">
+                        ▶ Run
+                    </button>
+                </div>
+
+                <div class="sim-controls">
+                    <button onclick="step()" id="btn-step" disabled>⏩ Step</button>
+                    <button onclick="toggleAutoPlay()" id="btn-auto" disabled>⚡ Auto Run</button>
+                    <button class="btn-reset" onclick="resetSim()" id="btn-reset" disabled>↺ Reset</button>
+                </div>
+
+                <div class="step-info" id="step-info">Compile a grammar on Step 1, then test a string here.</div>
+
+                <label class="tape-label">Input Tape</label>
+                <div class="tape-container" id="tape">
+                    <span style="color: var(--text-dim); font-style: italic; margin: auto;">No input loaded</span>
+                </div>
+
+                <div class="layout-sim">
+                    <div class="stack-wrapper">
+                        <label style="text-align: center; margin-bottom: 5px;">Stack</label>
+                        <div class="stack-container" id="stack"></div>
+                    </div>
+                    <div style="flex: 1; display:flex; flex-direction:column; justify-content:center; gap: 12px;">
+                        <div class="info-card">
+                            <p><b>Mode:</b> Top-Down Parser (LL)</p>
+                            <p>1. Expands non-terminals (Pop & Push RHS)</p>
+                            <p>2. Matches terminals (Pop & Advance)</p>
+                            <p><b>Accept:</b> Stack empty + input consumed</p>
+                        </div>
+                        <div id="result-status" class="status" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="nav-buttons">
+                <button class="btn-nav" onclick="switchTab('tab-pda')">← Back to PDA</button>
+                <button class="btn-nav btn-nav-primary" onclick="switchTab('tab-input')">↩ Start Over</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js?v=20260404b"></script>
+</body>
+
+</html>
